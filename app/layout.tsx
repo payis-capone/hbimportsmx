@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Noto_Serif, Manrope, Mulish } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import AgeGate from "./AgeGate";
 import "./globals.css";
 
 const notoSerif = Noto_Serif({
@@ -96,6 +97,9 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body bg-background text-on-surface selection:bg-primary/20 selection:text-primary min-h-screen flex flex-col">
+        {/* Overlay de verificación de edad en cliente: el HTML completo se sigue
+            sirviendo debajo en todas las rutas, sin afectar la indexación */}
+        <AgeGate />
         {children}
       </body>
       {/* GA4 solo en builds de producción (los eventos como ficha_download salen de app/analytics.ts) */}

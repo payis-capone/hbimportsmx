@@ -1,25 +1,35 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { translations } from './translations';
 
-const STORAGE_KEY = 'hb_age_verified_at';
-const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 días
+// Confirmación por sesión de navegador: se vuelve a pedir en cada sesión nueva
+const STORAGE_KEY = 'hb_age_ok';
 
-export default function AgeGate({ lang }: { lang: 'es' | 'en' }) {
-  const t = translations[lang].ageGate;
+export default function AgeGate() {
+  const pathname = usePathname();
+  const [lang, setLang] = useState<'es' | 'en'>(pathname?.startsWith('/en') ? 'en' : 'es');
   const [status, setStatus] = useState<'checking' | 'ask' | 'denied' | 'granted'>('checking');
   const dialogRef = useRef<HTMLDivElement>(null);
   const yesRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
+  const t = translations[lang].ageGate;
 
   useEffect(() => {
+    // Idioma: la ruta /en manda; fuera de ella, la preferencia guardada del sitio
+    if (!pathname?.startsWith('/en')) {
+      try {
+        const saved = window.localStorage.getItem('hb_lang');
+        if (saved === 'es' || saved === 'en') setLang(saved);
+      } catch {}
+    }
     let verified = false;
     try {
-      const ts = Number(window.localStorage.getItem(STORAGE_KEY));
-      verified = !!ts && Date.now() - ts < MAX_AGE_MS;
+      verified = window.sessionStorage.getItem(STORAGE_KEY) === '1';
     } catch {}
     setStatus(verified ? 'granted' : 'ask');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Bloquear el scroll del sitio y atrapar el foco mientras el gate está activo
@@ -66,7 +76,7 @@ export default function AgeGate({ lang }: { lang: 'es' | 'en' }) {
 
   const accept = () => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, String(Date.now()));
+      window.sessionStorage.setItem(STORAGE_KEY, '1');
     } catch {}
     setStatus('granted');
   };

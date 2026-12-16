@@ -3,9 +3,9 @@ import HomePage from './HomePage';
 import { catalogJsonLd } from './seo';
 
 export const metadata: Metadata = {
-  title: 'HB Imports MX | Importador de Vinos en México — España, Argentina, USA',
+  title: 'HB Imports MX | Vinos al mayoreo para distribuidores, restaurantes y hoteles en México',
   description:
-    'Importador y distribuidor de vinos premium en México: Rioja, Ribera del Duero, Mendoza, California y Valle de Guadalupe. Más de 60 etiquetas con fichas técnicas y red nacional de distribuidores.',
+    'Vinos de España, Argentina, EUA y México al mayoreo para distribuidores, restaurantes, hoteles y tiendas. Más de 60 etiquetas importadas con fichas técnicas y entrega a través de nuestra red nacional.',
   alternates: {
     canonical: '/',
     languages: {

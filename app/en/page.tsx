@@ -3,9 +3,9 @@ import HomePage from '../HomePage';
 import { catalogJsonLd } from '../seo';
 
 export const metadata: Metadata = {
-  title: 'HB Imports MX | Premium Wine Importer in Mexico — Spain, Argentina, USA',
+  title: 'HB Imports MX | Wholesale wines for distributors, restaurants and hotels in Mexico',
   description:
-    'Premium wine importer and distributor in Mexico: Rioja, Ribera del Duero, Mendoza, California and Valle de Guadalupe. Over 60 labels with tech sheets and a nationwide distributor network.',
+    'Wholesale wines from Spain, Argentina, the USA and Mexico for distributors, restaurants, hotels and stores. Over 60 imported labels with tech sheets, delivered through our nationwide network.',
   alternates: {
     canonical: '/en',
     languages: {
