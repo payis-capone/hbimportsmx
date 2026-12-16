@@ -6,8 +6,8 @@ import winesData from './wines.json';
 import GlobeMap from './GlobeMap';
 import Icon from './Icon';
 import { trackEvent } from './analytics';
-import AgeGate from './AgeGate';
 import SiteFooter from './SiteFooter';
+import { whereToBuy } from './whereToBuy';
 
 // ── Captura de leads en descargas de fichas: DESACTIVADA por decisión del cliente ──
 // Sin una access key real de Web3Forms los correos capturados no llegan a nadie,
@@ -411,7 +411,8 @@ export default function HomePage({ initialLang, scrollTo }: { initialLang?: 'es'
     const data = Object.fromEntries(formData.entries());
     
     const subject = encodeURIComponent("NUEVA SOLICITUD DE DISTRIBUIDOR - HB WEB");
-    const bodyText = `Nombre: ${data['Nombre'] || 'N/A'}
+    const bodyText = `Tipo de negocio: ${data['TipoNegocio'] || 'N/A'}
+Nombre: ${data['Nombre'] || 'N/A'}
 Empresa: ${data['Empresa'] || 'N/A'}
 Ubicación: ${data['Ubicacion'] || 'N/A'}
 Teléfono: ${data['Teléfono'] || 'N/A'}
@@ -430,8 +431,6 @@ Mensaje: ${data['Mensaje'] || 'N/A'}`;
 
   return (
     <>
-      <AgeGate lang={lang} />
-
       {/* Mini-modal opcional de lead al descargar fichas (inactivo mientras LEAD_CAPTURE_ENABLED = false) */}
       {LEAD_CAPTURE_ENABLED && leadPrompt && (
         <div
@@ -609,11 +608,11 @@ Mensaje: ${data['Mensaje'] || 'N/A'}`;
                 {t.hero.subtitle}
               </p>
               <div className="flex flex-wrap gap-6">
-                <a href="#catalogo" className="bg-primary text-white px-10 py-5 font-bold uppercase tracking-widest text-xs hover:bg-black transition-all inline-block">
-                  {t.hero.btnCatalog}
+                <a href="#donde-comprar" className="bg-primary text-white px-10 py-5 font-bold uppercase tracking-widest text-xs hover:bg-black transition-all inline-block">
+                  {t.hero.btnBuyers}
                 </a>
-                <a href="#marcas" className="border border-white text-white px-10 py-5 font-bold uppercase tracking-widest text-xs hover:bg-white hover:text-black transition-all backdrop-blur-sm inline-block">
-                  {t.hero.btnBrands}
+                <a href="#contacto" className="border border-white text-white px-10 py-5 font-bold uppercase tracking-widest text-xs hover:bg-white hover:text-black transition-all backdrop-blur-sm inline-block">
+                  {t.hero.btnDistribute}
                 </a>
               </div>
             </div>
@@ -629,7 +628,7 @@ Mensaje: ${data['Mensaje'] || 'N/A'}`;
                 <h2 className="font-headline font-bold text-5xl text-secondary mb-6 italic">{t.brands.title}</h2>
                 {t.brands.desc && <p className="text-on-surface-variant leading-relaxed text-lg">{t.brands.desc}</p>}
               </div>
-              <a className="text-primary font-bold uppercase tracking-widest text-xs flex items-center gap-2 border-b-2 border-primary/20 pb-1 hover:border-primary transition-all" href="#">
+              <a className="text-primary font-bold uppercase tracking-widest text-xs flex items-center gap-2 border-b-2 border-primary/20 pb-1 hover:border-primary transition-all" href="/catalogo">
                 {t.brands.viewAll} <Icon name="arrow_forward" className="text-sm" />
               </a>
             </div>
@@ -859,32 +858,39 @@ Mensaje: ${data['Mensaje'] || 'N/A'}`;
 
         {/* Presentación: Historia y Estadísticas */}
         {/* Nuestros Distribuidores Oficiales */}
-        <section id="distribuidores" className="py-20 md:py-32 bg-white">
+        {/* Ancla histórica: la navegación sigue apuntando a #distribuidores */}
+        <div id="distribuidores" />
+        <section id="donde-comprar" className="py-20 md:py-32 bg-white">
           <div className="max-w-7xl mx-auto px-8">
             <div className="text-center mb-16">
               <span className="font-label text-primary tracking-[0.3em] text-[10px] font-bold mb-6 block uppercase">{lang === 'es' ? 'Red Comercial' : 'Commercial Network'}</span>
               <h2 className="font-headline font-bold text-5xl text-secondary mb-6 italic">{t.distribuidores.title}</h2>
               <p className="text-on-surface-variant max-w-2xl mx-auto text-lg">{t.distribuidores.desc}</p>
             </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-4 max-w-5xl mx-auto">
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4 max-w-5xl mx-auto">
               {t.distribuidores.list.map((dist: any, index: number) => {
                 const isLink = dist.website && dist.website !== "#" && dist.website !== "";
-                const Wrapper = isLink ? "a" : "div";
+                const extra = whereToBuy.find(w => w.name === dist.name);
+                const zone = extra ? (lang === 'es' ? extra.zoneEs : extra.zoneEn) : '';
+                const contact = extra?.contact || '';
+                const isExternalContact = /^https?:/i.test(contact);
                 return (
-                <Wrapper
+                <div
                   key={index}
-                  href={isLink ? dist.website : undefined}
-                  target={isLink ? "_blank" : undefined}
-                  rel={isLink ? "noopener noreferrer" : undefined}
-                  className={`group flex items-center justify-between border-b border-black/5 py-4 transition-colors ${isLink ? 'hover:border-black/20 cursor-pointer' : ''}`}
+                  className="group flex items-center justify-between gap-4 border-b border-black/5 py-4 transition-colors hover:border-black/20"
                 >
-                  <div className="flex items-center gap-6">
+                  <a
+                    href={isLink ? dist.website : undefined}
+                    target={isLink ? "_blank" : undefined}
+                    rel={isLink ? "noopener noreferrer" : undefined}
+                    className={`flex items-center gap-6 min-w-0 ${isLink ? 'cursor-pointer' : 'cursor-default pointer-events-none'}`}
+                  >
                     {dist.logo ? (
                       <div className="w-20 h-20 bg-white border border-black/5 flex items-center justify-center rounded-full shadow-sm overflow-hidden p-3 flex-shrink-0">
-                        <img 
-                          src={dist.logo} 
-                          alt={dist.name} 
+                        <img
+                          src={dist.logo}
+                          alt={dist.name}
                           className="w-full h-full object-contain mix-blend-multiply"
                           onError={(e) => { e.currentTarget.parentElement!.style.display = 'none'; }}
                         />
@@ -894,10 +900,29 @@ Mensaje: ${data['Mensaje'] || 'N/A'}`;
                          <Icon name="store" className="text-black/30 text-[32px]" />
                       </div>
                     )}
-                    <h3 className={`font-headline font-bold text-xl text-secondary transition-colors ${isLink ? 'group-hover:text-primary' : ''}`}>{dist.name}</h3>
+                    <div className="min-w-0">
+                      <h3 className={`font-headline font-bold text-xl text-secondary transition-colors ${isLink ? 'group-hover:text-primary' : ''}`}>{dist.name}</h3>
+                      {zone && (
+                        <p className="text-on-surface-variant text-xs mt-1 truncate">
+                          <span className="font-bold uppercase tracking-widest text-[9px] text-primary">{t.distribuidores.zoneLbl}:</span> {zone}
+                        </p>
+                      )}
+                    </div>
+                  </a>
+                  <div className="flex items-center gap-4 flex-shrink-0">
+                    {contact && (
+                      <a
+                        href={contact}
+                        target={isExternalContact ? "_blank" : undefined}
+                        rel={isExternalContact ? "noopener noreferrer" : undefined}
+                        className="border-2 border-black/10 text-secondary font-bold tracking-widest uppercase text-[10px] px-4 py-2 rounded-full hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
+                      >
+                        {t.distribuidores.contactBtn}
+                      </a>
+                    )}
+                    {isLink && <Icon name="open_in_new" className="text-black/20 group-hover:text-primary transition-colors text-[18px]" />}
                   </div>
-                  {isLink && <Icon name="open_in_new" className="text-black/20 group-hover:text-primary transition-colors text-[18px]" />}
-                </Wrapper>
+                </div>
               )})}
             </div>
           </div>
@@ -921,6 +946,20 @@ Mensaje: ${data['Mensaje'] || 'N/A'}`;
               {/* Formulario */}
               <div className="p-10 md:p-20 bg-white flex flex-col justify-center relative">
                 <form onSubmit={handleFormSubmit} className="flex flex-col gap-8">
+                  <div>
+                    <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fBizType} <span className="text-primary">*</span></label>
+                    <select
+                      name="TipoNegocio"
+                      required
+                      defaultValue=""
+                      className="w-full border-b border-black/20 pb-3 focus:outline-none focus:border-primary transition-colors bg-transparent text-secondary cursor-pointer"
+                    >
+                      <option value="" disabled>{t.cta.fBizTypePh}</option>
+                      {t.cta.fBizOptions.map((opt: string) => (
+                        <option key={opt} value={opt}>{opt}</option>
+                      ))}
+                    </select>
+                  </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
                       <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fContactName} <span className="text-primary">*</span></label>
@@ -962,6 +1001,10 @@ Mensaje: ${data['Mensaje'] || 'N/A'}`;
                   {formState === 'error' && (
                     <span className="text-primary text-xs font-bold mt-2 font-label uppercase">{lang === 'es' ? 'Hubo un error, por favor intenta nuevamente.' : 'Something went wrong, please try again.'}</span>
                   )}
+
+                  <p className="text-on-surface-variant/70 text-xs italic leading-relaxed border-t border-black/5 pt-4">
+                    {t.cta.producerNote}
+                  </p>
                 </form>
                 <img src="/logo.png" alt="HB Imports México" className="absolute bottom-10 right-10 w-24 md:w-32 opacity-20 pointer-events-none mix-blend-multiply" />
               </div>
@@ -981,7 +1024,7 @@ Mensaje: ${data['Mensaje'] || 'N/A'}`;
                   />
                 </div>
                 <div className="absolute -bottom-12 -right-12 w-48 md:w-64 aspect-square bg-primary p-6 md:p-8 flex flex-col justify-center text-center hidden md:flex">
-                  <span className="text-white text-4xl md:text-5xl font-headline font-bold mb-2">{t.story.yearsNum}</span>
+                  <span className="text-white text-4xl md:text-5xl font-headline font-bold mb-2">{t.story.yearsNum}</span>{' '}
                   <span className="text-white/90 font-label text-[10px] tracking-[0.3em] uppercase font-bold">{t.story.yearsLbl}</span>
                 </div>
               </div>
