@@ -281,7 +281,7 @@ const getFlagUrl = (badge: string) => {
     default: return '';
   }
 };
-export default function HomePage({ initialLang, scrollTo }: { initialLang?: 'es' | 'en'; scrollTo?: string } = {}) {
+export default function HomePage({ initialLang, scrollTo, section }: { initialLang?: 'es' | 'en'; scrollTo?: string; section?: 'catalogo' | 'distribuidores' | 'contacto' } = {}) {
   const [lang, setLang] = useState<'es' | 'en'>(initialLang ?? 'es');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [formState, setFormState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -428,6 +428,306 @@ Mensaje: ${data['Mensaje'] || 'N/A'}`;
     e.currentTarget.reset();
     setTimeout(() => setFormState('idle'), 5000);
   };
+
+  // En rutas de sección (/catalogo, /distribuidores, /contacto) la sección
+  // principal se renderiza al frente con su encabezado promovido a h1,
+  // y el hero de la home no se repite.
+  const CatalogHeading = (section === 'catalogo' ? 'h1' : 'h2') as any;
+  const DondeHeading = (section === 'distribuidores' ? 'h1' : 'h2') as any;
+  const ContactoHeading = (section === 'contacto' ? 'h1' : 'h2') as any;
+
+  const secCatalogo = (
+    <>
+            {/* Catálogo de Productos */}
+            <section id="catalogo" className="py-32 bg-surface">
+              <div className="max-w-7xl mx-auto px-8">
+                <div className="text-center mb-24">
+                  <CatalogHeading className="font-headline font-bold text-6xl mb-6 italic">{t.wines.title}</CatalogHeading>
+                  <div className="w-24 h-1 bg-primary mx-auto mb-8"></div>
+                  <p className="text-on-surface-variant max-w-2xl mx-auto text-lg">{t.wines.desc}</p>
+                </div>
+            
+                {/* ARGENTINA */}
+                {currentArgGroups.length > 0 && (
+                  <div className="mb-8 border-b border-black/5 pb-4">
+                    <button 
+                      onClick={() => toggleCountry('AR')}
+                      className="group flex items-center gap-4 w-full text-left font-headline font-bold text-4xl py-6 hover:text-primary transition-all duration-300"
+                    >
+                      <span className="font-label text-xl tracking-[0.2em] text-primary transition-colors">AR</span> 
+                      Argentina 
+                      <span className="text-secondary/30 text-2xl font-light">({currentArgGroups.reduce((acc, g) => acc + g.wines.length, 0)})</span>
+                      <Icon name="expand_more" className={`ml-auto text-3xl transition-transform duration-500 text-secondary/40 group-hover:text-primary ${expandedCountries['AR'] ? 'rotate-180' : ''}`} />
+                    </button>
+                    <div className={`transition-all duration-700 ease-in-out overflow-hidden ${expandedCountries['AR'] ? 'max-h-[10000px] opacity-100 mt-8' : 'max-h-0 opacity-0'}`}>
+                      {currentArgGroups.map(g => (
+                        <div key={g.group} className="mb-16">
+                          <span className="font-label text-primary tracking-[0.2em] text-xs font-bold mb-4 block uppercase">— {g.group}</span>
+                          <WineCarousel wines={g.wines} tBuyBtn={t.wines.btnBuy} lang={lang} onFichaClick={handleFichaClick} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* ESPAÑA */}
+                {currentEspGroups.length > 0 && (
+                  <div className="mb-8 border-b border-black/5 pb-4">
+                    <button 
+                      onClick={() => toggleCountry('ES')}
+                      className="group flex items-center gap-4 w-full text-left font-headline font-bold text-4xl py-6 hover:text-primary transition-all duration-300"
+                    >
+                      <span className="font-label text-xl tracking-[0.2em] text-primary transition-colors">ESP</span>
+                      {lang === 'es' ? 'España' : 'Spain'}
+                      <span className="text-secondary/30 text-2xl font-light">({currentEspGroups.reduce((acc, g) => acc + g.wines.length, 0)})</span>
+                      <Icon name="expand_more" className={`ml-auto text-3xl transition-transform duration-500 text-secondary/40 group-hover:text-primary ${expandedCountries['ES'] ? 'rotate-180' : ''}`} />
+                    </button>
+                    <div className={`transition-all duration-700 ease-in-out overflow-hidden ${expandedCountries['ES'] ? 'max-h-[10000px] opacity-100 mt-8' : 'max-h-0 opacity-0'}`}>
+                      {currentEspGroups.map(g => (
+                        <div key={g.group} className="mb-16">
+                          <span className="font-label text-primary tracking-[0.2em] text-xs font-bold mb-4 block uppercase">— {g.group}</span>
+                          <WineCarousel wines={g.wines} tBuyBtn={t.wines.btnBuy} lang={lang} onFichaClick={handleFichaClick} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* ESTADOS UNIDOS */}
+                {currentUsaGroups.length > 0 && (
+                  <div className="mb-8 border-b border-black/5 pb-4">
+                    <button 
+                      onClick={() => toggleCountry('US')}
+                      className="group flex items-center gap-4 w-full text-left font-headline font-bold text-4xl py-6 hover:text-primary transition-all duration-300"
+                    >
+                      <span className="font-label text-xl tracking-[0.2em] text-primary transition-colors">USA</span>
+                      {lang === 'es' ? 'Estados Unidos' : 'United States'}
+                      <span className="text-secondary/30 text-2xl font-light">({currentUsaGroups.reduce((acc, g) => acc + g.wines.length, 0)})</span>
+                      <Icon name="expand_more" className={`ml-auto text-3xl transition-transform duration-500 text-secondary/40 group-hover:text-primary ${expandedCountries['US'] ? 'rotate-180' : ''}`} />
+                    </button>
+                    <div className={`transition-all duration-700 ease-in-out overflow-hidden ${expandedCountries['US'] ? 'max-h-[10000px] opacity-100 mt-8' : 'max-h-0 opacity-0'}`}>
+                      {currentUsaGroups.map(g => (
+                        <div key={g.group} className="mb-16">
+                          <span className="font-label text-primary tracking-[0.2em] text-xs font-bold mb-4 block uppercase">— {g.group}</span>
+                          <WineCarousel wines={g.wines} tBuyBtn={t.wines.btnBuy} lang={lang} onFichaClick={handleFichaClick} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* MEXICO WINES */}
+                {currentMexWinesGroups.length > 0 && (
+                  <div className="mb-8 border-b border-black/5 pb-4">
+                    <button 
+                      onClick={() => toggleCountry('MX')}
+                      className="group flex items-center gap-4 w-full text-left font-headline font-bold text-4xl py-6 hover:text-primary transition-all duration-300"
+                    >
+                      <span className="font-label text-xl tracking-[0.2em] text-primary transition-colors">MEX</span>
+                      {lang === 'es' ? 'México' : 'Mexico'}
+                      <span className="text-secondary/30 text-2xl font-light">({currentMexWinesGroups.reduce((acc, g) => acc + g.wines.length, 0)})</span>
+                      <Icon name="expand_more" className={`ml-auto text-3xl transition-transform duration-500 text-secondary/40 group-hover:text-primary ${expandedCountries['MX'] ? 'rotate-180' : ''}`} />
+                    </button>
+                    <div className={`transition-all duration-700 ease-in-out overflow-hidden ${expandedCountries['MX'] ? 'max-h-[10000px] opacity-100 mt-8' : 'max-h-0 opacity-0'}`}>
+                      {currentMexWinesGroups.map(g => (
+                        <div key={g.group} className="mb-16">
+                          <span className="font-label text-primary tracking-[0.2em] text-xs font-bold mb-4 block uppercase">— {g.group}</span>
+                          <WineCarousel wines={g.wines} tBuyBtn={t.wines.btnBuy} lang={lang} onFichaClick={handleFichaClick} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* MEXICO DESTILADOS */}
+                {currentMexDestiladosGroups.length > 0 && (
+                  <div className="mb-8 border-b border-black/5 pb-4">
+                    <button 
+                      onClick={() => toggleCountry('MX_DEST')}
+                      className="group flex items-center gap-4 w-full text-left font-headline font-bold text-4xl py-6 hover:text-primary transition-all duration-300"
+                    >
+                      <span className="font-label text-xl tracking-[0.2em] text-primary transition-colors">MEX</span>
+                      {lang === 'es' ? 'Destilados México' : 'Mexican Spirits'}
+                      <span className="text-secondary/30 text-2xl font-light">({currentMexDestiladosGroups.reduce((acc, g) => acc + g.wines.length, 0)})</span>
+                      <Icon name="expand_more" className={`ml-auto text-3xl transition-transform duration-500 text-secondary/40 group-hover:text-primary ${expandedCountries['MX_DEST'] ? 'rotate-180' : ''}`} />
+                    </button>
+                    <div className={`transition-all duration-700 ease-in-out overflow-hidden ${expandedCountries['MX_DEST'] ? 'max-h-[10000px] opacity-100 mt-8' : 'max-h-0 opacity-0'}`}>
+                      {currentMexDestiladosGroups.map(g => (
+                        <div key={g.group} className="mb-16">
+                          <span className="font-label text-primary tracking-[0.2em] text-xs font-bold mb-4 block uppercase">— {g.group}</span>
+                          <WineCarousel wines={g.wines} tBuyBtn={t.wines.btnBuy} lang={lang} onFichaClick={handleFichaClick} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+    </>
+  );
+
+  const secDondeComprar = (
+    <>
+            {/* Ancla histórica: la navegación sigue apuntando a #distribuidores */}
+            <div id="distribuidores" />
+            <section id="donde-comprar" className="py-20 md:py-32 bg-white">
+              <div className="max-w-7xl mx-auto px-8">
+                <div className="text-center mb-16">
+                  <span className="font-label text-primary tracking-[0.3em] text-[10px] font-bold mb-6 block uppercase">{lang === 'es' ? 'Red Comercial' : 'Commercial Network'}</span>
+                  <DondeHeading className="font-headline font-bold text-5xl text-secondary mb-6 italic">{t.distribuidores.title}</DondeHeading>
+                  <p className="text-on-surface-variant max-w-2xl mx-auto text-lg">{t.distribuidores.desc}</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4 max-w-5xl mx-auto">
+                  {t.distribuidores.list.map((dist: any, index: number) => {
+                    const isLink = dist.website && dist.website !== "#" && dist.website !== "";
+                    const extra = whereToBuy.find(w => w.name === dist.name);
+                    const zone = extra ? (lang === 'es' ? extra.zoneEs : extra.zoneEn) : '';
+                    const contact = extra?.contact || '';
+                    const isExternalContact = /^https?:/i.test(contact);
+                    return (
+                    <div
+                      key={index}
+                      className="group flex items-center justify-between gap-4 border-b border-black/5 py-4 transition-colors hover:border-black/20"
+                    >
+                      <a
+                        href={isLink ? dist.website : undefined}
+                        target={isLink ? "_blank" : undefined}
+                        rel={isLink ? "noopener noreferrer" : undefined}
+                        className={`flex items-center gap-6 min-w-0 ${isLink ? 'cursor-pointer' : 'cursor-default pointer-events-none'}`}
+                      >
+                        {dist.logo ? (
+                          <div className="w-20 h-20 bg-white border border-black/5 flex items-center justify-center rounded-full shadow-sm overflow-hidden p-3 flex-shrink-0">
+                            <img
+                              src={dist.logo}
+                              alt={dist.name}
+                              className="w-full h-full object-contain mix-blend-multiply"
+                              onError={(e) => { e.currentTarget.parentElement!.style.display = 'none'; }}
+                            />
+                          </div>
+                        ) : (
+                          <div className="w-20 h-20 flex items-center justify-center bg-black/5 rounded-full flex-shrink-0">
+                             <Icon name="store" className="text-black/30 text-[32px]" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <h3 className={`font-headline font-bold text-xl text-secondary transition-colors ${isLink ? 'group-hover:text-primary' : ''}`}>{dist.name}</h3>
+                          {zone && (
+                            <p className="text-on-surface-variant text-xs mt-1 truncate">
+                              <span className="font-bold uppercase tracking-widest text-[9px] text-primary">{t.distribuidores.zoneLbl}:</span> {zone}
+                            </p>
+                          )}
+                        </div>
+                      </a>
+                      <div className="flex items-center gap-4 flex-shrink-0">
+                        {contact && (
+                          <a
+                            href={contact}
+                            target={isExternalContact ? "_blank" : undefined}
+                            rel={isExternalContact ? "noopener noreferrer" : undefined}
+                            className="border-2 border-black/10 text-secondary font-bold tracking-widest uppercase text-[10px] px-4 py-2 rounded-full hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
+                          >
+                            {t.distribuidores.contactBtn}
+                          </a>
+                        )}
+                        {isLink && <Icon name="open_in_new" className="text-black/20 group-hover:text-primary transition-colors text-[18px]" />}
+                      </div>
+                    </div>
+                  )})}
+                </div>
+              </div>
+            </section>
+    </>
+  );
+
+  const secContacto = (
+    <>
+            {/* Landing Page Contacto Inbound & Distribuidores */}
+            <section className="py-16 md:py-24 bg-secondary">
+              <div className="max-w-7xl mx-auto px-6 md:px-8">
+                <div className="bg-white grid grid-cols-1 md:grid-cols-2 gap-0 overflow-hidden shadow-2xl rounded-3xl" id="contacto">
+                  {/* Información Distribuidores */}
+                  <div className="p-10 md:p-20 bg-primary flex flex-col justify-center min-h-[350px]">
+                    <Icon name="handshake" className="text-white/50 text-5xl mb-8" />
+                    <ContactoHeading className="font-headline font-bold text-4xl md:text-5xl text-white mb-6 leading-tight italic">{t.cta.c2Title}</ContactoHeading>
+                    <p className="text-white/90 text-lg md:text-xl max-w-md leading-relaxed">{t.cta.c2Desc}</p>
+                    <p className="text-white/80 text-sm mt-8 tracking-wide">
+                      {lang === 'es' ? 'O escríbenos directo:' : 'Or email us directly:'}{' '}
+                      <a href="mailto:raulrivas@hbimports.mx" className="text-white font-bold underline underline-offset-4 hover:text-white/70 transition-colors break-all">raulrivas@hbimports.mx</a>
+                    </p>
+                  </div>
+
+                  {/* Formulario */}
+                  <div className="p-10 md:p-20 bg-white flex flex-col justify-center relative">
+                    <form onSubmit={handleFormSubmit} className="flex flex-col gap-8">
+                      <div>
+                        <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fBizType} <span className="text-primary">*</span></label>
+                        <select
+                          name="TipoNegocio"
+                          required
+                          defaultValue=""
+                          className="w-full border-b border-black/20 pb-3 focus:outline-none focus:border-primary transition-colors bg-transparent text-secondary cursor-pointer"
+                        >
+                          <option value="" disabled>{t.cta.fBizTypePh}</option>
+                          {t.cta.fBizOptions.map((opt: string) => (
+                            <option key={opt} value={opt}>{opt}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                          <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fContactName} <span className="text-primary">*</span></label>
+                          <input type="text" name="Nombre" className="w-full border-b border-black/20 pb-3 focus:outline-none focus:border-primary transition-colors bg-transparent text-secondary placeholder-black/20" placeholder={lang === 'es' ? 'Ej. Juan Pérez' : 'E.g. John Smith'} required />
+                        </div>
+                        <div>
+                          <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fCompany}</label>
+                          <input type="text" name="Empresa" className="w-full border-b border-black/20 pb-3 focus:outline-none focus:border-primary transition-colors bg-transparent text-secondary placeholder-black/20" placeholder={lang === 'es' ? 'Ej. Vinos S.A. de C.V.' : 'E.g. Fine Wines Inc.'} />
+                        </div>
+                      </div>
+                  
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                          <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fLocation}</label>
+                          <input type="text" name="Ubicacion" className="w-full border-b border-black/20 pb-3 focus:outline-none focus:border-primary transition-colors bg-transparent text-secondary placeholder-black/20" placeholder={lang === 'es' ? 'Ej. Monterrey, NL' : 'E.g. Monterrey, NL'} />
+                        </div>
+                        <div>
+                          <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fPhone} <span className="text-primary">*</span></label>
+                          <input type="tel" name="Teléfono" className="w-full border-b border-black/20 pb-3 focus:outline-none focus:border-primary transition-colors bg-transparent text-secondary placeholder-black/20" placeholder={lang === 'es' ? 'Ej. 55 1234 5678' : 'E.g. 55 1234 5678'} required />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fEmail} <span className="text-primary">*</span></label>
+                        <input type="email" name="Correo" className="w-full border-b border-black/20 pb-3 focus:outline-none focus:border-primary transition-colors bg-transparent text-secondary placeholder-black/20" placeholder={lang === 'es' ? 'contacto@tuempresa.com' : 'contact@yourcompany.com'} required />
+                      </div>
+                  
+                      <div>
+                        <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fMsg}</label>
+                        <textarea name="Mensaje" rows={2} className="w-full border-b border-black/20 pb-3 focus:outline-none focus:border-primary transition-colors bg-transparent text-secondary resize-none placeholder-black/20" placeholder={lang === 'es' ? 'Háblanos sobre tu capacidad de distribución y zonas de interés...' : 'Tell us about your distribution capacity and areas of interest...'}></textarea>
+                      </div>
+                  
+                      <button type="submit" disabled={formState === 'loading' || formState === 'success'} className="bg-black text-white px-8 py-5 mt-2 font-bold uppercase tracking-widest text-[10px] md:text-xs hover:bg-primary transition-all w-fit flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
+                        {formState === 'loading' ? (lang === 'es' ? 'Enviando...' : 'Sending...') : formState === 'success' ? (lang === 'es' ? '¡Enviado!' : 'Sent!') : t.cta.c2Btn}
+                        {formState === 'idle' && <Icon name="send" className="text-sm" />}
+                        {formState === 'success' && <Icon name="check_circle" className="text-sm" />}
+                      </button>
+
+                      {formState === 'error' && (
+                        <span className="text-primary text-xs font-bold mt-2 font-label uppercase">{lang === 'es' ? 'Hubo un error, por favor intenta nuevamente.' : 'Something went wrong, please try again.'}</span>
+                      )}
+
+                      <p className="text-on-surface-variant/70 text-xs italic leading-relaxed border-t border-black/5 pt-4">
+                        {t.cta.producerNote}
+                      </p>
+                    </form>
+                    <img src="/logo.png" alt="HB Imports México" className="absolute bottom-10 right-10 w-24 md:w-32 opacity-20 pointer-events-none mix-blend-multiply" />
+                  </div>
+                </div>
+              </div>
+            </section>
+    </>
+  );
+
 
   return (
     <>
@@ -589,35 +889,43 @@ Mensaje: ${data['Mensaje'] || 'N/A'}`;
         )}
 
       <main>
-        {/* Hero Section */}
-        <section className="relative min-h-[100svh] flex items-center overflow-hidden pt-32 pb-24">
-          <div className="absolute inset-0 z-0">
-            <img
-               className="w-full h-full object-cover"
-               data-alt="Viñedo principal HB Imports"
-               src="/images/vineyard_hero_hd.png"
-               alt="Hero Vineyard Mountains"
-             />
-            <div className="absolute inset-0 hero-gradient"></div>
-          </div>
-          <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 w-full">
-            <div className="max-w-3xl">
-              <span className="inline-block mb-4 md:mb-6 text-white font-label tracking-[0.4em] text-[10px] md:text-xs uppercase font-bold">{t.hero.label}</span>
-              <h1 className="font-headline font-bold text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-white mb-6 md:mb-8 leading-[1.05] tracking-tight">{t.hero.title}</h1>
-              <p className="text-white/90 text-base sm:text-lg md:text-xl mb-8 md:mb-12 max-w-lg leading-relaxed font-light">
-                {t.hero.subtitle}
-              </p>
-              <div className="flex flex-wrap gap-6">
-                <a href="#donde-comprar" className="bg-primary text-white px-10 py-5 font-bold uppercase tracking-widest text-xs hover:bg-black transition-all inline-block">
-                  {t.hero.btnBuyers}
-                </a>
-                <a href="#contacto" className="border border-white text-white px-10 py-5 font-bold uppercase tracking-widest text-xs hover:bg-white hover:text-black transition-all backdrop-blur-sm inline-block">
-                  {t.hero.btnDistribute}
-                </a>
+        {section && <div className="pt-28" />}
+        {section === 'catalogo' && secCatalogo}
+        {section === 'distribuidores' && secDondeComprar}
+        {section === 'contacto' && secContacto}
+        {!section && (
+          <>
+            {/* Hero Section */}
+            <section className="relative min-h-[100svh] flex items-center overflow-hidden pt-32 pb-24">
+              <div className="absolute inset-0 z-0">
+                <img
+                   className="w-full h-full object-cover"
+                   data-alt="Viñedo principal HB Imports"
+                   src="/images/vineyard_hero_hd.png"
+                   alt="Hero Vineyard Mountains"
+                 />
+                <div className="absolute inset-0 hero-gradient"></div>
               </div>
-            </div>
-          </div>
-        </section>
+              <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 w-full">
+                <div className="max-w-3xl">
+                  <span className="inline-block mb-4 md:mb-6 text-white font-label tracking-[0.4em] text-[10px] md:text-xs uppercase font-bold">{t.hero.label}</span>
+                  <h1 className="font-headline font-bold text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-white mb-6 md:mb-8 leading-[1.05] tracking-tight">{t.hero.title}</h1>
+                  <p className="text-white/90 text-base sm:text-lg md:text-xl mb-8 md:mb-12 max-w-lg leading-relaxed font-light">
+                    {t.hero.subtitle}
+                  </p>
+                  <div className="flex flex-wrap gap-6">
+                    <a href="#donde-comprar" className="bg-primary text-white px-10 py-5 font-bold uppercase tracking-widest text-xs hover:bg-black transition-all inline-block">
+                      {t.hero.btnBuyers}
+                    </a>
+                    <a href="#contacto" className="border border-white text-white px-10 py-5 font-bold uppercase tracking-widest text-xs hover:bg-white hover:text-black transition-all backdrop-blur-sm inline-block">
+                      {t.hero.btnDistribute}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </>
+        )}
 
         {/* Marcas y Recursos Audiovisuales */}
         <section id="marcas" className="py-32 bg-white">
@@ -730,287 +1038,13 @@ Mensaje: ${data['Mensaje'] || 'N/A'}`;
           </div>
         </section>
 
-        {/* Catálogo de Productos */}
-        <section id="catalogo" className="py-32 bg-surface">
-          <div className="max-w-7xl mx-auto px-8">
-            <div className="text-center mb-24">
-              <h2 className="font-headline font-bold text-6xl mb-6 italic">{t.wines.title}</h2>
-              <div className="w-24 h-1 bg-primary mx-auto mb-8"></div>
-              <p className="text-on-surface-variant max-w-2xl mx-auto text-lg">{t.wines.desc}</p>
-            </div>
-            
-            {/* ARGENTINA */}
-            {currentArgGroups.length > 0 && (
-              <div className="mb-8 border-b border-black/5 pb-4">
-                <button 
-                  onClick={() => toggleCountry('AR')}
-                  className="group flex items-center gap-4 w-full text-left font-headline font-bold text-4xl py-6 hover:text-primary transition-all duration-300"
-                >
-                  <span className="font-label text-xl tracking-[0.2em] text-primary transition-colors">AR</span> 
-                  Argentina 
-                  <span className="text-secondary/30 text-2xl font-light">({currentArgGroups.reduce((acc, g) => acc + g.wines.length, 0)})</span>
-                  <Icon name="expand_more" className={`ml-auto text-3xl transition-transform duration-500 text-secondary/40 group-hover:text-primary ${expandedCountries['AR'] ? 'rotate-180' : ''}`} />
-                </button>
-                <div className={`transition-all duration-700 ease-in-out overflow-hidden ${expandedCountries['AR'] ? 'max-h-[10000px] opacity-100 mt-8' : 'max-h-0 opacity-0'}`}>
-                  {currentArgGroups.map(g => (
-                    <div key={g.group} className="mb-16">
-                      <span className="font-label text-primary tracking-[0.2em] text-xs font-bold mb-4 block uppercase">— {g.group}</span>
-                      <WineCarousel wines={g.wines} tBuyBtn={t.wines.btnBuy} lang={lang} onFichaClick={handleFichaClick} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* ESPAÑA */}
-            {currentEspGroups.length > 0 && (
-              <div className="mb-8 border-b border-black/5 pb-4">
-                <button 
-                  onClick={() => toggleCountry('ES')}
-                  className="group flex items-center gap-4 w-full text-left font-headline font-bold text-4xl py-6 hover:text-primary transition-all duration-300"
-                >
-                  <span className="font-label text-xl tracking-[0.2em] text-primary transition-colors">ESP</span>
-                  {lang === 'es' ? 'España' : 'Spain'}
-                  <span className="text-secondary/30 text-2xl font-light">({currentEspGroups.reduce((acc, g) => acc + g.wines.length, 0)})</span>
-                  <Icon name="expand_more" className={`ml-auto text-3xl transition-transform duration-500 text-secondary/40 group-hover:text-primary ${expandedCountries['ES'] ? 'rotate-180' : ''}`} />
-                </button>
-                <div className={`transition-all duration-700 ease-in-out overflow-hidden ${expandedCountries['ES'] ? 'max-h-[10000px] opacity-100 mt-8' : 'max-h-0 opacity-0'}`}>
-                  {currentEspGroups.map(g => (
-                    <div key={g.group} className="mb-16">
-                      <span className="font-label text-primary tracking-[0.2em] text-xs font-bold mb-4 block uppercase">— {g.group}</span>
-                      <WineCarousel wines={g.wines} tBuyBtn={t.wines.btnBuy} lang={lang} onFichaClick={handleFichaClick} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* ESTADOS UNIDOS */}
-            {currentUsaGroups.length > 0 && (
-              <div className="mb-8 border-b border-black/5 pb-4">
-                <button 
-                  onClick={() => toggleCountry('US')}
-                  className="group flex items-center gap-4 w-full text-left font-headline font-bold text-4xl py-6 hover:text-primary transition-all duration-300"
-                >
-                  <span className="font-label text-xl tracking-[0.2em] text-primary transition-colors">USA</span>
-                  {lang === 'es' ? 'Estados Unidos' : 'United States'}
-                  <span className="text-secondary/30 text-2xl font-light">({currentUsaGroups.reduce((acc, g) => acc + g.wines.length, 0)})</span>
-                  <Icon name="expand_more" className={`ml-auto text-3xl transition-transform duration-500 text-secondary/40 group-hover:text-primary ${expandedCountries['US'] ? 'rotate-180' : ''}`} />
-                </button>
-                <div className={`transition-all duration-700 ease-in-out overflow-hidden ${expandedCountries['US'] ? 'max-h-[10000px] opacity-100 mt-8' : 'max-h-0 opacity-0'}`}>
-                  {currentUsaGroups.map(g => (
-                    <div key={g.group} className="mb-16">
-                      <span className="font-label text-primary tracking-[0.2em] text-xs font-bold mb-4 block uppercase">— {g.group}</span>
-                      <WineCarousel wines={g.wines} tBuyBtn={t.wines.btnBuy} lang={lang} onFichaClick={handleFichaClick} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* MEXICO WINES */}
-            {currentMexWinesGroups.length > 0 && (
-              <div className="mb-8 border-b border-black/5 pb-4">
-                <button 
-                  onClick={() => toggleCountry('MX')}
-                  className="group flex items-center gap-4 w-full text-left font-headline font-bold text-4xl py-6 hover:text-primary transition-all duration-300"
-                >
-                  <span className="font-label text-xl tracking-[0.2em] text-primary transition-colors">MEX</span>
-                  {lang === 'es' ? 'México' : 'Mexico'}
-                  <span className="text-secondary/30 text-2xl font-light">({currentMexWinesGroups.reduce((acc, g) => acc + g.wines.length, 0)})</span>
-                  <Icon name="expand_more" className={`ml-auto text-3xl transition-transform duration-500 text-secondary/40 group-hover:text-primary ${expandedCountries['MX'] ? 'rotate-180' : ''}`} />
-                </button>
-                <div className={`transition-all duration-700 ease-in-out overflow-hidden ${expandedCountries['MX'] ? 'max-h-[10000px] opacity-100 mt-8' : 'max-h-0 opacity-0'}`}>
-                  {currentMexWinesGroups.map(g => (
-                    <div key={g.group} className="mb-16">
-                      <span className="font-label text-primary tracking-[0.2em] text-xs font-bold mb-4 block uppercase">— {g.group}</span>
-                      <WineCarousel wines={g.wines} tBuyBtn={t.wines.btnBuy} lang={lang} onFichaClick={handleFichaClick} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* MEXICO DESTILADOS */}
-            {currentMexDestiladosGroups.length > 0 && (
-              <div className="mb-8 border-b border-black/5 pb-4">
-                <button 
-                  onClick={() => toggleCountry('MX_DEST')}
-                  className="group flex items-center gap-4 w-full text-left font-headline font-bold text-4xl py-6 hover:text-primary transition-all duration-300"
-                >
-                  <span className="font-label text-xl tracking-[0.2em] text-primary transition-colors">MEX</span>
-                  {lang === 'es' ? 'Destilados México' : 'Mexican Spirits'}
-                  <span className="text-secondary/30 text-2xl font-light">({currentMexDestiladosGroups.reduce((acc, g) => acc + g.wines.length, 0)})</span>
-                  <Icon name="expand_more" className={`ml-auto text-3xl transition-transform duration-500 text-secondary/40 group-hover:text-primary ${expandedCountries['MX_DEST'] ? 'rotate-180' : ''}`} />
-                </button>
-                <div className={`transition-all duration-700 ease-in-out overflow-hidden ${expandedCountries['MX_DEST'] ? 'max-h-[10000px] opacity-100 mt-8' : 'max-h-0 opacity-0'}`}>
-                  {currentMexDestiladosGroups.map(g => (
-                    <div key={g.group} className="mb-16">
-                      <span className="font-label text-primary tracking-[0.2em] text-xs font-bold mb-4 block uppercase">— {g.group}</span>
-                      <WineCarousel wines={g.wines} tBuyBtn={t.wines.btnBuy} lang={lang} onFichaClick={handleFichaClick} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
+        {section !== 'catalogo' && secCatalogo}
 
         {/* Presentación: Historia y Estadísticas */}
         {/* Nuestros Distribuidores Oficiales */}
-        {/* Ancla histórica: la navegación sigue apuntando a #distribuidores */}
-        <div id="distribuidores" />
-        <section id="donde-comprar" className="py-20 md:py-32 bg-white">
-          <div className="max-w-7xl mx-auto px-8">
-            <div className="text-center mb-16">
-              <span className="font-label text-primary tracking-[0.3em] text-[10px] font-bold mb-6 block uppercase">{lang === 'es' ? 'Red Comercial' : 'Commercial Network'}</span>
-              <h2 className="font-headline font-bold text-5xl text-secondary mb-6 italic">{t.distribuidores.title}</h2>
-              <p className="text-on-surface-variant max-w-2xl mx-auto text-lg">{t.distribuidores.desc}</p>
-            </div>
+        {section !== 'distribuidores' && secDondeComprar}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4 max-w-5xl mx-auto">
-              {t.distribuidores.list.map((dist: any, index: number) => {
-                const isLink = dist.website && dist.website !== "#" && dist.website !== "";
-                const extra = whereToBuy.find(w => w.name === dist.name);
-                const zone = extra ? (lang === 'es' ? extra.zoneEs : extra.zoneEn) : '';
-                const contact = extra?.contact || '';
-                const isExternalContact = /^https?:/i.test(contact);
-                return (
-                <div
-                  key={index}
-                  className="group flex items-center justify-between gap-4 border-b border-black/5 py-4 transition-colors hover:border-black/20"
-                >
-                  <a
-                    href={isLink ? dist.website : undefined}
-                    target={isLink ? "_blank" : undefined}
-                    rel={isLink ? "noopener noreferrer" : undefined}
-                    className={`flex items-center gap-6 min-w-0 ${isLink ? 'cursor-pointer' : 'cursor-default pointer-events-none'}`}
-                  >
-                    {dist.logo ? (
-                      <div className="w-20 h-20 bg-white border border-black/5 flex items-center justify-center rounded-full shadow-sm overflow-hidden p-3 flex-shrink-0">
-                        <img
-                          src={dist.logo}
-                          alt={dist.name}
-                          className="w-full h-full object-contain mix-blend-multiply"
-                          onError={(e) => { e.currentTarget.parentElement!.style.display = 'none'; }}
-                        />
-                      </div>
-                    ) : (
-                      <div className="w-20 h-20 flex items-center justify-center bg-black/5 rounded-full flex-shrink-0">
-                         <Icon name="store" className="text-black/30 text-[32px]" />
-                      </div>
-                    )}
-                    <div className="min-w-0">
-                      <h3 className={`font-headline font-bold text-xl text-secondary transition-colors ${isLink ? 'group-hover:text-primary' : ''}`}>{dist.name}</h3>
-                      {zone && (
-                        <p className="text-on-surface-variant text-xs mt-1 truncate">
-                          <span className="font-bold uppercase tracking-widest text-[9px] text-primary">{t.distribuidores.zoneLbl}:</span> {zone}
-                        </p>
-                      )}
-                    </div>
-                  </a>
-                  <div className="flex items-center gap-4 flex-shrink-0">
-                    {contact && (
-                      <a
-                        href={contact}
-                        target={isExternalContact ? "_blank" : undefined}
-                        rel={isExternalContact ? "noopener noreferrer" : undefined}
-                        className="border-2 border-black/10 text-secondary font-bold tracking-widest uppercase text-[10px] px-4 py-2 rounded-full hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
-                      >
-                        {t.distribuidores.contactBtn}
-                      </a>
-                    )}
-                    {isLink && <Icon name="open_in_new" className="text-black/20 group-hover:text-primary transition-colors text-[18px]" />}
-                  </div>
-                </div>
-              )})}
-            </div>
-          </div>
-        </section>
-
-        {/* Landing Page Contacto Inbound & Distribuidores */}
-        <section className="py-16 md:py-24 bg-secondary">
-          <div className="max-w-7xl mx-auto px-6 md:px-8">
-            <div className="bg-white grid grid-cols-1 md:grid-cols-2 gap-0 overflow-hidden shadow-2xl rounded-3xl" id="contacto">
-              {/* Información Distribuidores */}
-              <div className="p-10 md:p-20 bg-primary flex flex-col justify-center min-h-[350px]">
-                <Icon name="handshake" className="text-white/50 text-5xl mb-8" />
-                <h2 className="font-headline font-bold text-4xl md:text-5xl text-white mb-6 leading-tight italic">{t.cta.c2Title}</h2>
-                <p className="text-white/90 text-lg md:text-xl max-w-md leading-relaxed">{t.cta.c2Desc}</p>
-                <p className="text-white/80 text-sm mt-8 tracking-wide">
-                  {lang === 'es' ? 'O escríbenos directo:' : 'Or email us directly:'}{' '}
-                  <a href="mailto:raulrivas@hbimports.mx" className="text-white font-bold underline underline-offset-4 hover:text-white/70 transition-colors break-all">raulrivas@hbimports.mx</a>
-                </p>
-              </div>
-
-              {/* Formulario */}
-              <div className="p-10 md:p-20 bg-white flex flex-col justify-center relative">
-                <form onSubmit={handleFormSubmit} className="flex flex-col gap-8">
-                  <div>
-                    <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fBizType} <span className="text-primary">*</span></label>
-                    <select
-                      name="TipoNegocio"
-                      required
-                      defaultValue=""
-                      className="w-full border-b border-black/20 pb-3 focus:outline-none focus:border-primary transition-colors bg-transparent text-secondary cursor-pointer"
-                    >
-                      <option value="" disabled>{t.cta.fBizTypePh}</option>
-                      {t.cta.fBizOptions.map((opt: string) => (
-                        <option key={opt} value={opt}>{opt}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div>
-                      <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fContactName} <span className="text-primary">*</span></label>
-                      <input type="text" name="Nombre" className="w-full border-b border-black/20 pb-3 focus:outline-none focus:border-primary transition-colors bg-transparent text-secondary placeholder-black/20" placeholder={lang === 'es' ? 'Ej. Juan Pérez' : 'E.g. John Smith'} required />
-                    </div>
-                    <div>
-                      <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fCompany}</label>
-                      <input type="text" name="Empresa" className="w-full border-b border-black/20 pb-3 focus:outline-none focus:border-primary transition-colors bg-transparent text-secondary placeholder-black/20" placeholder={lang === 'es' ? 'Ej. Vinos S.A. de C.V.' : 'E.g. Fine Wines Inc.'} />
-                    </div>
-                  </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div>
-                      <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fLocation}</label>
-                      <input type="text" name="Ubicacion" className="w-full border-b border-black/20 pb-3 focus:outline-none focus:border-primary transition-colors bg-transparent text-secondary placeholder-black/20" placeholder={lang === 'es' ? 'Ej. Monterrey, NL' : 'E.g. Monterrey, NL'} />
-                    </div>
-                    <div>
-                      <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fPhone} <span className="text-primary">*</span></label>
-                      <input type="tel" name="Teléfono" className="w-full border-b border-black/20 pb-3 focus:outline-none focus:border-primary transition-colors bg-transparent text-secondary placeholder-black/20" placeholder={lang === 'es' ? 'Ej. 55 1234 5678' : 'E.g. 55 1234 5678'} required />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fEmail} <span className="text-primary">*</span></label>
-                    <input type="email" name="Correo" className="w-full border-b border-black/20 pb-3 focus:outline-none focus:border-primary transition-colors bg-transparent text-secondary placeholder-black/20" placeholder={lang === 'es' ? 'contacto@tuempresa.com' : 'contact@yourcompany.com'} required />
-                  </div>
-                  
-                  <div>
-                    <label className="block text-secondary font-bold tracking-widest uppercase text-[10px] mb-2">{t.cta.fMsg}</label>
-                    <textarea name="Mensaje" rows={2} className="w-full border-b border-black/20 pb-3 focus:outline-none focus:border-primary transition-colors bg-transparent text-secondary resize-none placeholder-black/20" placeholder={lang === 'es' ? 'Háblanos sobre tu capacidad de distribución y zonas de interés...' : 'Tell us about your distribution capacity and areas of interest...'}></textarea>
-                  </div>
-                  
-                  <button type="submit" disabled={formState === 'loading' || formState === 'success'} className="bg-black text-white px-8 py-5 mt-2 font-bold uppercase tracking-widest text-[10px] md:text-xs hover:bg-primary transition-all w-fit flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
-                    {formState === 'loading' ? (lang === 'es' ? 'Enviando...' : 'Sending...') : formState === 'success' ? (lang === 'es' ? '¡Enviado!' : 'Sent!') : t.cta.c2Btn}
-                    {formState === 'idle' && <Icon name="send" className="text-sm" />}
-                    {formState === 'success' && <Icon name="check_circle" className="text-sm" />}
-                  </button>
-
-                  {formState === 'error' && (
-                    <span className="text-primary text-xs font-bold mt-2 font-label uppercase">{lang === 'es' ? 'Hubo un error, por favor intenta nuevamente.' : 'Something went wrong, please try again.'}</span>
-                  )}
-
-                  <p className="text-on-surface-variant/70 text-xs italic leading-relaxed border-t border-black/5 pt-4">
-                    {t.cta.producerNote}
-                  </p>
-                </form>
-                <img src="/logo.png" alt="HB Imports México" className="absolute bottom-10 right-10 w-24 md:w-32 opacity-20 pointer-events-none mix-blend-multiply" />
-              </div>
-            </div>
-          </div>
-        </section>
+        {section !== 'contacto' && secContacto}
 
         <section id="historia" className="py-32 bg-white relative overflow-hidden">
           <div className="max-w-7xl mx-auto px-8 relative z-10">
