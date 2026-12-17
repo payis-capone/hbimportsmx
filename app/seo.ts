@@ -2,6 +2,26 @@ import winesData from './wines.json';
 
 const SITE = 'https://hbimports.mx';
 
+// Open Graph por ruta: og:url debe coincidir con el canonical de cada página.
+// Next reemplaza el objeto openGraph completo al heredar, así que cada página
+// usa este helper con su propia ruta (y locale en_US para /en).
+export function pageOg(path: string, locale: 'es_MX' | 'en_US' = 'es_MX') {
+  return {
+    type: 'website' as const,
+    siteName: 'HB Imports MX',
+    locale,
+    url: `${SITE}${path}`,
+    images: [
+      {
+        url: `${SITE}/og-white.jpg`,
+        width: 1200,
+        height: 630,
+        alt: 'HB Imports México',
+      },
+    ],
+  };
+}
+
 const BRANDS: [string, string][] = [
   ['PASCUAL TOSO', 'Pascual Toso'],
   ['MAGDALENA TOSO', 'Pascual Toso'],

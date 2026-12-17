@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import LegalShell from '../LegalShell';
+import { pageOg } from '../seo';
 
 export const metadata: Metadata = {
   title: 'Términos de Servicio | HB Imports MX',
   description: 'Términos y condiciones de uso del sitio web de HB Imports MX.',
+  openGraph: pageOg('/terminos-de-servicio'),
+  alternates: { canonical: '/terminos-de-servicio' },
 };
 
 const content = {

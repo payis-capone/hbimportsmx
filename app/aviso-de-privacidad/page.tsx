@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import LegalShell from '../LegalShell';
+import { pageOg } from '../seo';
 
 export const metadata: Metadata = {
   title: 'Aviso de Privacidad | HB Imports MX',
   description: 'Aviso de privacidad de HB Imports MX conforme a la LFPDPPP.',
+  openGraph: pageOg('/aviso-de-privacidad'),
+  alternates: { canonical: '/aviso-de-privacidad' },
 };
 
 const content = {

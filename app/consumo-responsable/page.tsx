@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import LegalShell from '../LegalShell';
+import { pageOg } from '../seo';
 
 export const metadata: Metadata = {
   title: 'Consumo Responsable | HB Imports MX',
   description: 'Mensaje de consumo responsable de HB Imports MX.',
+  openGraph: pageOg('/consumo-responsable'),
+  alternates: { canonical: '/consumo-responsable' },
 };
 
 const content = {
